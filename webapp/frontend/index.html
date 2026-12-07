@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LION + M1+ — a second look at every box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+try { const t = localStorage.getItem("lmp-theme"); if (t || !document.documentElement.dataset.theme) document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+catch (e) { document.documentElement.dataset.theme = "light"; }
+</script>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#home"><span class="mark"></span>LION<span class="plus">+</span>M1+</a>
+  <nav>
+    <a href="#home" data-page="home">Research</a>
+    <a href="#results" data-page="home" data-anchor="s-results">Results</a>
+    <a href="#lab" data-page="lab" class="lab-link">Lab <span class="arrow">↗</span></a>
+  </nav>
+  <span id="engine-pill" class="chip">connecting…</span>
+  <button id="theme-btn" class="theme-btn" type="button" aria-label="Switch light/dark mode" title="Switch light/dark mode">◐</button>
+</header>
+
+<!-- ====================================================== HOME -->
+<main id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">B.Tech thesis · IIT Indore · KITTI 3D detection · 2026</p>
+      <h1>Every box deserves<br><em>a second look.</em></h1>
+      <p class="lede">LION detects cars, pedestrians and cyclists in a LiDAR scan in one pass. We add a <b>Mamba refinement stage</b> that re-reads every box in 3D, and fix how it scores pedestrians.</p>
+      <div class="cta-row">
+        <a class="btn solid" href="#lab">Try it on a frame</a>
+        <a class="btn line" href="#results" data-anchor="s-results">Results</a>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div id="hero-3d" class="hero-3d"></div>
+      <figcaption id="hero-cap">Loading a KITTI scan…</figcaption>
+    </figure>
+  </section>
+
+  <section class="numbers" id="hero-kpis"></section>
+
+  <!-- 01 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">01</span><h2>The problem</h2><p>Two weaknesses of a one-stage detector.</p></header>
+    <div class="duo">
+      <article class="exhibit">
+        <p class="ex-label">A · box placement</p>
+        <div class="iou-demo" aria-hidden="true"><div class="gt"></div><div class="pred"></div><span>30 cm</span></div>
+        <p>A car counts only at 3D IoU ≥ 0.7. Shift a box 30 cm and it fails (IoU 0.68). LION predicts each box once and never re-checks it.</p>
+        <p class="src">A refinement stage lifted a one-stage voxel detector 77.99 → 84.21 AP · Voxel R-CNN · <a href="https://arxiv.org/abs/2012.15712" target="_blank" rel="noopener">arXiv 2012.15712</a></p>
+      </article>
+      <article class="exhibit">
+        <p class="ex-label">B · distant, sparse objects</p>
+        <div class="sparsity" aria-hidden="true"><i style="--n:28"></i><i style="--n:14"></i><i style="--n:6"></i><i style="--n:2"></i></div>
+        <p>Laser hits fall fast with range. Our baseline: Car AP <b id="far-near">—</b> within 20 m, <b id="far-far">—</b> beyond 40 m.</p>
+        <p class="src">LION's authors note the same limit · NeurIPS 2024, App. A.7 · <a href="https://arxiv.org/abs/2407.18232" target="_blank" rel="noopener">arXiv 2407.18232</a></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">02</span><h2>Architecture</h2><p>Click a stage. Grey is LION, unchanged; orange is ours.</p></header>
+    <div class="arch">
+      <div class="lanes">
+        <div class="lane"><span class="lane-tag">R0 · LION, one stage</span><div class="nodes" id="lane-before"></div></div>
+        <div class="lane"><span class="lane-tag accent">R3★ · two stages + output rule</span><div class="nodes" id="lane-after"></div></div>
+      </div>
+      <aside class="arch-detail" id="arch-detail"></aside>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">03</span><h2>Five models</h2><p>Each differs from the previous one in one thing, so each difference has one cause.</p></header>
+    <div class="runs five" id="runs"></div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter" id="s-results">
+    <header class="ch-head"><span class="ch-no">04</span><h2>Results</h2><p>KITTI val · 3,769 frames · epoch 80 · AP R40 · one seed per model.</p></header>
+    <div class="toolbar">
+      <div class="seg" id="seg-metric"><button data-v="3d" class="on">3D AP</button><button data-v="bev">BEV AP</button></div>
+      <div class="seg" id="seg-split"><button data-v="full" class="on">All frames</button><button data-v="half_A">Even half</button><button data-v="half_B">Odd half</button></div>
+    </div>
+    <div class="chart tall"><canvas id="ch-main"></canvas></div>
+    <div class="tbl"><table id="tbl-main"></table></div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">05</span><h2>What each part adds</h2><p>Change in 3-class Moderate mAP. Run-to-run noise is about ±1.</p></header>
+    <div class="break-grid wide-left"><div class="chart sm2"><canvas id="ch-ablate"></canvas></div><div id="ablate-text" class="facts"></div></div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">06</span><h2>Where the gain comes from</h2><p>Moderate AP split by distance or by LiDAR points on the object.</p></header>
+    <div class="toolbar">
+      <div class="seg" id="seg-kind"><button data-v="distance" class="on">Distance</button><button data-v="count">Points per object</button></div>
+      <div class="seg" id="seg-cls"><button data-v="Car" class="on">Car</button><button data-v="Pedestrian">Pedestrian</button><button data-v="Cyclist">Cyclist</button></div>
+      <div class="seg" id="seg-bm"><button data-v="3d" class="on">3D</button><button data-v="bev">BEV</button></div>
+    </div>
+    <div class="break-grid"><div class="chart"><canvas id="ch-break"></canvas></div><div class="deltas" id="break-deltas"></div></div>
+  </section>
+
+  <!-- 07 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">07</span><h2>The pedestrian fix</h2><p>Stage 2 helps cars and cyclists but hurts pedestrians. Why, and what fixes it.</p></header>
+    <div class="trio">
+      <article class="panel"><h3>Same model, two outputs</h3><div class="chart sm"><canvas id="ch-bypass"></canvas></div><p class="note">R3, Moderate 3D AP: stage-1 boxes vs refined boxes.</p></article>
+      <article class="panel"><h3>The extra boxes are false</h3><div class="chart sm"><canvas id="ch-fp"></canvas></div><p class="note" id="fp-note"></p></article>
+      <article class="panel accent"><h3>The fix</h3><p id="fix-text"></p><p class="big-pos" id="fix-big">—</p><p class="note">Pedestrian Moderate 3D AP, R3 → R3★. Car and Cyclist are untouched.</p></article>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">08</span><h2>Training</h2><p>Per-epoch mean of every logged iteration.</p></header>
+    <div class="toolbar">
+      <div class="seg" id="seg-loss"><button data-v="first" class="on">Stage-1 loss</button><button data-v="second">Stage-2 losses</button><button data-v="lr">Learning rate</button></div>
+    </div>
+    <div class="chart"><canvas id="ch-loss"></canvas></div>
+    <p class="note" id="loss-note"></p>
+  </section>
+
+  <!-- 09 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">09</span><h2>Limits and cost</h2><p>What the numbers do not show.</p></header>
+    <div class="trio">
+      <article class="panel"><h3>Cue steering</h3><div class="tbl"><table id="tbl-attr"></table></div><p class="note">R3 − R2, change in objects detected (points), 95% interval. Every interval crosses zero.</p></article>
+      <article class="panel"><h3>Caveats</h3><ul class="plain" id="caveats"></ul></article>
+      <article class="panel"><h3>Cost</h3><div class="tbl"><table id="tbl-cost"></table></div></article>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="chapter">
+    <header class="ch-head"><span class="ch-no">10</span><h2>Sources</h2><p>Each block has a published precedent; applying it to RoI refinement, and the output rule, are ours.</p></header>
+    <div class="tbl"><table class="refs">
+      <tr><th>Block</th><th>Source</th><th>Venue</th></tr>
+      <tr><td>Stage 1</td><td>LION · <a href="https://arxiv.org/abs/2407.18232" target="_blank" rel="noopener">2407.18232</a></td><td>NeurIPS 2024</td></tr>
+      <tr><td>RoI grid pooling</td><td>Voxel R-CNN · <a href="https://arxiv.org/abs/2012.15712" target="_blank" rel="noopener">2012.15712</a> · PV-RCNN · <a href="https://arxiv.org/abs/1912.13192" target="_blank" rel="noopener">1912.13192</a></td><td>AAAI 2021 · CVPR 2020</td></tr>
+      <tr><td>Selective scan</td><td>Mamba · <a href="https://arxiv.org/abs/2312.00752" target="_blank" rel="noopener">2312.00752</a></td><td>COLM 2024</td></tr>
+      <tr><td>Sequence model in stage 2</td><td>CT3D · <a href="https://arxiv.org/abs/2108.10723" target="_blank" rel="noopener">2108.10723</a></td><td>ICCV 2021</td></tr>
+      <tr><td>Density / distance cues</td><td>PDV · <a href="https://arxiv.org/abs/2203.05662" target="_blank" rel="noopener">2203.05662</a></td><td>CVPR 2022</td></tr>
+      <tr><td>Steering Mamba's Δ / B</td><td>Mamba-YOLO-World · <a href="https://arxiv.org/abs/2409.08513" target="_blank" rel="noopener">2409.08513</a></td><td>ICASSP 2025</td></tr>
+      <tr><td>IoU-guided score</td><td>Part-A²</td><td>TPAMI 2020</td></tr>
+    </table></div>
+  </section>
+</main>
+
+<!-- ====================================================== LAB -->
+<main id="page-lab" class="page lab" hidden>
+  <aside class="lab-side">
+    <p class="eyebrow">Lab</p>
+    <h2>Predict 3D boxes</h2>
+    <p class="side-note" id="engine-note"></p>
+
+    <div id="samples" hidden>
+      <p class="side-h">Test cases</p>
+      <div id="sample-btns" class="cases"></div>
+    </div>
+
+    <form id="detect-form">
+      <p class="side-h" id="own-h">Or your own KITTI frame</p>
+      <label class="file req"><input type="file" name="lidar" accept=".bin" required><span class="f-k">LiDAR</span><span class="f-v">velodyne/*.bin · required</span></label>
+      <label class="file"><input type="file" name="image" accept="image/png,image/jpeg"><span class="f-k">Image</span><span class="f-v">image_2/*.png</span></label>
+      <label class="file"><input type="file" name="calib" accept=".txt"><span class="f-k">Calib</span><span class="f-v">calib/*.txt</span></label>
+      <label class="file"><input type="file" name="label" accept=".txt"><span class="f-k">Labels</span><span class="f-v">label_2/*.txt · optional</span></label>
+      <p class="side-h">Models</p>
+      <div id="model-checks" class="models"></div>
+      <label class="thr">Score ≥ <input type="range" name="score_threshold" min="0" max="0.9" step="0.05" value="0.3"><output id="thr-out">0.30</output></label>
+      <button type="button" id="btn-sample" class="btn line small" hidden>Load synthetic fixture</button>
+      <button type="submit" id="btn-run" class="btn solid wide">Detect</button>
+    </form>
+  </aside>
+
+  <section class="lab-main">
+    <div id="lab-empty" class="lab-empty"><p class="ex-quote">Pick a test case or drop a KITTI frame.</p><p class="note">LiDAR required · calib adds the camera view · labels add ground truth and IoU.</p></div>
+    <div id="detect-out" hidden>
+      <div class="out-top">
+        <div class="seg" id="seg-view"><button data-v="v3d" class="on">3D</button><button data-v="vcam">Camera</button><button data-v="vbev">Bird's-eye</button></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="out-msgs"></div>
+      <div class="stage">
+        <div id="v3d" class="view"><div id="three-host"></div><span class="hint">drag to orbit · scroll to zoom · right-drag to pan</span></div>
+        <div id="vcam" class="view" hidden>
+          <div class="cam-tools">
+            <label><input type="checkbox" id="cam-depth" checked> LiDAR depth overlay</label>
+            <label><input type="checkbox" id="cam-fill" checked> Box faces</label>
+            <label><input type="checkbox" id="cam-labels"> Labels</label>
+            <span class="depth-bar">near <i></i> far</span>
+            <button type="button" id="cam-full" class="btn line small">⤢ Full screen</button>
+          </div>
+          <div class="cam-wrap"><canvas id="cam-canvas"></canvas><div id="cam-tip" class="cam-tip" hidden></div></div>
+          <p class="note" id="cam-note"></p>
+        </div>
+        <div id="vbev" class="view" hidden><canvas id="bev-canvas" width="1000" height="1000"></canvas></div>
+      </div>
+      <div class="summary" id="det-summary"></div>
+      <div class="tbl"><table id="tbl-dets"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><b>LION + M1+</b> · Bommireddy Varun Kumar Reddy · Dusa Chetan · Konduru Aditya</p>
+  <p>Supervisors Dr. Dibyendu Mondal · Dr. Somnath Dey · IIT Indore</p>
+  <p>Sample frames from the KITTI Vision Benchmark (Geiger et al., CVPR 2012), CC BY-NC-SA 3.0.</p>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

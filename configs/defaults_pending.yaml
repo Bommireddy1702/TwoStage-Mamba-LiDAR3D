@@ -1,0 +1,60 @@
+# Shared refinement defaults and fine-tuning policy; not a runnable arm config.
+# Depths, query ranges and FC layout are PROPOSED defaults permitted by D4.
+# Other dimensions restate the spec/inherited design; final freeze before G3.
+MODEL:
+  ROI_HEAD:
+    MIXER:
+      NAME: m1plus              # plain_ssm | m1plus | cue_features | token_mlp
+      NUM_BLOCKS: 2
+      TOK_BLOCKS: 5
+      D_MODEL: 64
+      D_STATE: 16
+      D_CONV: 4
+      EXPAND: 2
+      DT_RANK: 4
+      CUE_HIDDEN_DIM: 32
+    ROI_GRID_POOL:
+      FEATURES_SOURCE: [x_conv2, x_conv3, x_conv4]
+      GRID_SIZE: 6
+      POOL_LAYERS:
+        x_conv2:
+          MLPS: [[32, 32]]
+          QUERY_RANGES: [[1, 2, 2]]  # z, y, x
+          POOL_RADIUS: [0.4]
+          NSAMPLE: [16]
+          POOL_METHOD: max_pool
+        x_conv3:
+          MLPS: [[32, 32]]
+          QUERY_RANGES: [[1, 4, 4]]
+          POOL_RADIUS: [0.8]
+          NSAMPLE: [16]
+          POOL_METHOD: max_pool
+        x_conv4:
+          MLPS: [[32, 32]]
+          QUERY_RANGES: [[1, 8, 8]]
+          POOL_RADIUS: [1.6]
+          NSAMPLE: [16]
+          POOL_METHOD: max_pool
+    HEAD:
+      FC_LAYOUT:
+        SHARED: [256, 256]
+        CLS: [256, 256]
+        REG: [256, 256]
+      DP_RATIO: 0.3
+# D16 student decision, 15 Nov 2026; batch/LR amended by D18 (16 Nov 2026).
+# All fine-tuned arms share this policy.
+FINE_TUNE:
+  PEAK_LR: 0.00045
+  LR_FACTOR: 0.3               # PEAK_LR = R0 peak LR (D18: 0.0015) * LR_FACTOR
+  OPTIMIZER: adam_onecycle
+  DIV_FACTOR: 10              # Start LR is derived, not configured separately
+  PCT_START: 0.4
+  MOMS: [0.95, 0.85]
+  WEIGHT_DECAY: 0.01
+  GRAD_NORM_CLIP: 10
+  TOTAL_BATCH_SIZE: 8
+  PRECISION: fp32
+  PARAMETER_GROUPS: 1
+  TRAIN_ALL_WEIGHTS: true
+  LR_WARMUP: false
+  NUM_EPOCHS: null            # Set once from measured G1 budget; same for all arms

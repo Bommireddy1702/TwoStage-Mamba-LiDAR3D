@@ -1,0 +1,8 @@
+# CPU development only; versions align with the pinned LION dependencies.
+-r requirements-dev.txt
+torch==2.1.0
+numpy==1.23.5
+einops==0.7.0
+PyYAML==6.0.1
+Pillow==10.2.0
+matplotlib==3.7.5

@@ -1,0 +1,14 @@
+# Copy to server_models.yaml to enable live inference (GpuEngine; CPU engine later uses the same file).
+# All paths are on the machine running the backend.
+lion_root: /home/aditya/varun_btp_r3_builder/external/LION          # pinned LION @ f7cbdf97
+builder_root: /home/aditya/varun_btp_r3_builder                     # contains lion_m1plus/
+models:
+  - name: R0
+    run_dir: /home/aditya/varun_btp/runs/r0_seed666
+    cfg: cfgs/R0.yaml                                                  # relative to run_dir
+    checkpoint: /home/aditya/varun_btp/runs/r0_seed666/output/R0/default/ckpt/checkpoint_epoch_80.pth
+  - name: R3
+    run_dir: /home/aditya/varun_btp_r3_builder/runs/r3_scratch_seed666
+    cfg: cfgs/R3.yaml
+    checkpoint: /home/aditya/varun_btp_r3_builder/runs/r3_scratch_seed666/output/R3/default/ckpt/checkpoint_epoch_80.pth
+  # - name: R2   (add when trained)

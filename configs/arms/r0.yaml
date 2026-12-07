@@ -1,0 +1,14 @@
+# Official LION-Mamba64; architecture/optimizer settings are loaded from the pin.
+ARM: R0
+SOURCE_COMMIT: f7cbdf97e805de3d6beff5f1995e45926680ad4f
+SOURCE_CONFIG: tools/cfgs/kitti_models/second_with_lion_mamba_64dim.yaml
+# D18 (16 Nov 2026, amends D6/D16): one A6000, total batch 8, LR scaled linearly from the
+# pinned official 0.003 at batch 16. No gradient accumulation.
+OFFICIAL_LR: 0.003
+OFFICIAL_TOTAL_BATCH_SIZE: 16
+TOTAL_BATCH_SIZE: 8
+PEAK_LR: 0.0015
+EPOCHS: 80
+WORKERS: 4
+SEED: 666
+PRECISION: fp32

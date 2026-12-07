@@ -1,0 +1,4 @@
+{
+  "rewrites": [{ "source": "/api/:route*", "destination": "/api/index?__route=:route*" }],
+  "functions": { "api/index.py": { "includeFiles": "{backend,data,precomputed,public/samples}/**", "maxDuration": 30 } }
+}

@@ -1,0 +1,5 @@
+LION pinned commit: f7cbdf97e805de3d6beff5f1995e45926680ad4f
+LION upstream: https://github.com/happinesslz/LION.git (verified: /home/aditya/varun_btp/.gitmodules and external/LION remote origin)
+Builder repo remote: https://github.com/Bommireddy1702/3d-object-detection.git
+Builder HEAD at export: 3f9638620d3de6220a45abbc03ee660e53a23dbd (build/T16-r3-from-scratch)
+Exported: 20261118T0426 IST

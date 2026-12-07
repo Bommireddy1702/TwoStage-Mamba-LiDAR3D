@@ -1,0 +1,6 @@
+# Arm selectors only. Every arm consumes the single shared FINE_TUNE policy.
+R0-ft: null
+R2: plain_ssm
+R3: m1plus
+C-feat: cue_features
+R1-tok: token_mlp  # Optional control; no automatic training of any arm.

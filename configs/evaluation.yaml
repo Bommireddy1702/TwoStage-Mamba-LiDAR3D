@@ -1,0 +1,9 @@
+# D17, student decision 15 Nov 2026. No validation-derived thresholds.
+COUNT_THRESHOLDS: runs/protocol/count_terciles.json
+STRATIFIED: true
+BENCHMARK: false
+DIAGNOSTICS:
+  ENABLED: false
+  TIERS: [A, B, C]
+  # Content-independent preselection. Near/far/crowded coverage awaits a data audit.
+  FRAME_LIST: configs/diagnostic_frames.txt

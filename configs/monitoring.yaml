@@ -1,0 +1,13 @@
+# Observability only: never changes optimizer, losses, model selection or validation schedule.
+LOG_EVERY_STEPS: 10
+GPU_SAMPLE_SECONDS: 15
+STEP_CHECKPOINT_SECONDS: 300
+STEP_CHECKPOINT_KEEP: 3
+MIN_FREE_GIB: 10
+INSPECTION:
+  ENABLED: true
+  FRAMES: 3
+  SEED: 666
+  # Also inspect initialization and epoch1. Fractions are fixed before training.
+  EPOCH_FRACTIONS: [0.1, 0.25, 0.5, 0.75, 1.0]
+  PLOT_MAX_POINTS: 5000

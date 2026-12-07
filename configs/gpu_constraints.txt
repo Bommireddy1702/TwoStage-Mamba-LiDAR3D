@@ -1,0 +1,14 @@
+torch==2.1.0
+torchvision==0.16.0
+numpy==1.23.5
+protobuf==3.20.3
+setuptools==68.2.2
+wheel==0.41.3
+packaging==24.0
+av2==0.2.1
+pandas==1.5.3
+pyarrow==12.0.1
+opencv-python==4.8.1.78
+nox==2023.4.22
+virtualenv==20.24.7
+cuda-python==11.8.3

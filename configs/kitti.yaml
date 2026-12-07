@@ -1,0 +1,5 @@
+# Paths are relative to the project root; change them for GPU storage if needed.
+DATA_ROOT: datasets/kitti
+PREPARED_ROOT: datasets/kitti_prepared
+USE_ROAD_PLANE: true
+WORKERS: 4

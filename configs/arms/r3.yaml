@@ -1,0 +1,8 @@
+# Student decision16 Nov: independent 80-epoch comparison; no R0 weight transfer.
+ARM: R3
+INITIALIZATION: random
+EPOCHS: 80
+TOTAL_BATCH_SIZE: 8
+PEAK_LR: 0.0015
+SEED: 666
+PRECISION: fp32
