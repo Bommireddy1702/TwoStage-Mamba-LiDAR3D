@@ -174,12 +174,7 @@ This work builds on these excellent open-source projects:
 - [Mamba](https://github.com/state-spaces/mamba): selective state-space models
 
 ## Authors
-
-B.Tech Project, IIT Indore
-
-- Bommireddy Varun Kumar Reddy
-- Dusa Chetan
-- Konduru Aditya
+- Bommireddy Varun Kumar Reddy (B.Tech Project, IIT Indore)
 
 ## License
 
